@@ -36,12 +36,14 @@ Lüfter-Reiters aus dem SystemMonitor (`CS_003.01_SystemMonitor`), ohne Diagramm
 
 ```powershell
 .\install.ps1                      # baut, installiert nach %LOCALAPPDATA%\Programs\FanMonitor, Startmenü-Eintrag
-.\install.ps1 -DesktopShortcut -Start
+.\install.ps1 -DesktopShortcut -Autostart -Start   # zusätzlich Desktop-Verknüpfung und Autostart mit Administratorrechten
 .\install.ps1 -Uninstall           # entfernt das Programm, die Daten bleiben (-RemoveData löscht sie auch)
 ```
 
 Die Verknüpfungen (Startmenü, Desktop) sind auf „Als Administrator ausführen“ gestellt; Windows fragt bei jedem Start per UAC nach.
-Einen Autostart gibt es bewusst nicht: Ein Eintrag im Benutzerprofil kann keine Administratorrechte anfordern.
+Einen Autostart über den Run-Schlüssel gibt es bewusst nicht, denn er kann keine Administratorrechte anfordern. Stattdessen richtet `-Autostart` eine
+**geplante Aufgabe** „FanMonitor“ ein (bei Anmeldung, höchste Rechte, kein Zeitlimit, auch im Akkubetrieb). Das Einrichten fragt einmal per UAC nach,
+die Anmeldung danach nicht mehr. `.\install.ps1 -AutostartOnly` richtet nur den Autostart ein; `-Uninstall` entfernt die Aufgabe wieder.
 
 ## Daten
 

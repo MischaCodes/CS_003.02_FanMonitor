@@ -20,8 +20,12 @@
     Baut und installiert mit Startmenue-Verknuepfung.
 
 .EXAMPLE
-    .\install.ps1 -DesktopShortcut -Start
-    Zusaetzlich Desktop-Verknuepfung und Programmstart.
+    .\install.ps1 -DesktopShortcut -Autostart -Start
+    Zusaetzlich Desktop-Verknuepfung, Autostart mit Administratorrechten und Programmstart.
+
+.EXAMPLE
+    .\install.ps1 -AutostartOnly
+    Richtet nur den Autostart ein (geplante Aufgabe), ohne neu zu bauen oder zu installieren.
 
 .EXAMPLE
     .\install.ps1 -Uninstall -RemoveData -WhatIf
@@ -35,6 +39,8 @@ param(
     [switch]$NoStartMenu,
     [switch]$DesktopShortcut,
     [switch]$Start,
+    [switch]$Autostart,        # Autostart bei der Anmeldung MIT Administratorrechten (geplante Aufgabe, einmal UAC beim Einrichten)
+    [switch]$AutostartOnly,    # nur den Autostart einrichten, nichts bauen oder installieren
     [switch]$RemoveData,       # nur mit -Uninstall: auch den Datenordner loeschen
     [switch]$NoAutoInstall,    # fehlendes .NET nicht automatisch installieren
     [switch]$SelfContained,    # .NET-Runtime in die App einbauen (groesser, braucht aber keine Runtime auf dem PC)
@@ -104,6 +110,42 @@ function Remove-ShortcutIfOurs([string]$Path) {
     $target = (New-Object -ComObject WScript.Shell).CreateShortcut($Path).TargetPath
     if ($target -and $target.StartsWith($InstallDir, [StringComparison]::OrdinalIgnoreCase)) {
         if ($PSCmdlet.ShouldProcess($Path, 'Verknuepfung entfernen')) { Remove-Item $Path -Force }
+    }
+}
+
+function Test-Admin {
+    $id = [Security.Principal.WindowsIdentity]::GetCurrent()
+    return ([Security.Principal.WindowsPrincipal]$id).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+}
+
+function Invoke-Elevated([string]$Command) {
+    # Fuehrt Befehle mit Administratorrechten aus; ohne diese fragt Windows einmal per UAC nach.
+    if (Test-Admin) { & ([scriptblock]::Create($Command)); return }
+    $encoded = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($Command))
+    $p = Start-Process powershell -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', $encoded -Verb RunAs -Wait -PassThru
+    if ($p.ExitCode -ne 0) { throw "Der Befehl mit Administratorrechten ist fehlgeschlagen (Exit $($p.ExitCode))." }
+}
+
+function Register-AutostartTask {
+    # Geplante Aufgabe "bei Anmeldung, mit hoechsten Rechten": Ein Eintrag im Benutzerprofil (Run-Schluessel) kann keine
+    # Administratorrechte anfordern, eine solche Aufgabe schon - ohne UAC-Rueckfrage bei jeder Anmeldung.
+    $exePath = Join-Path $InstallDir $Exe
+    $user = [Security.Principal.WindowsIdentity]::GetCurrent().Name
+    if (-not $PSCmdlet.ShouldProcess("Aufgabe $App (bei Anmeldung, hoechste Rechte)", 'Autostart einrichten')) { return }
+    Invoke-Elevated @"
+`$a = New-ScheduledTaskAction -Execute '$exePath' -WorkingDirectory '$InstallDir'
+`$t = New-ScheduledTaskTrigger -AtLogOn -User '$user'
+`$pr = New-ScheduledTaskPrincipal -UserId '$user' -LogonType Interactive -RunLevel Highest
+`$s = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit ([TimeSpan]::Zero) -MultipleInstances IgnoreNew
+Register-ScheduledTask -TaskName '$App' -Action `$a -Trigger `$t -Principal `$pr -Settings `$s -Force | Out-Null
+"@
+    Write-Host "Autostart eingerichtet: geplante Aufgabe '$App' (bei Anmeldung, mit Administratorrechten)."
+}
+
+function Unregister-AutostartTask {
+    if (-not (Get-ScheduledTask -TaskName $App -ErrorAction SilentlyContinue)) { return }
+    if ($PSCmdlet.ShouldProcess("Aufgabe $App", 'Autostart entfernen')) {
+        Invoke-Elevated "Unregister-ScheduledTask -TaskName '$App' -Confirm:`$false"
     }
 }
 
@@ -216,6 +258,7 @@ if ($Uninstall) {
     Stop-App
     Remove-ShortcutIfOurs $StartMenuLnk
     Remove-ShortcutIfOurs $DesktopLnk
+    Unregister-AutostartTask
     Assert-SafeInstallDir
     if (Test-Path $InstallDir) {
         if ($PSCmdlet.ShouldProcess($InstallDir, 'Programmordner loeschen')) { Remove-Item $InstallDir -Recurse -Force }
@@ -229,6 +272,12 @@ if ($Uninstall) {
         Write-Host "Die Daten bleiben erhalten: $data  (zum Loeschen: -RemoveData)"
     }
     Write-Host 'Fertig.'
+    return
+}
+
+# ---------------------------------------------------------------- Nur Autostart
+if ($AutostartOnly) {
+    Register-AutostartTask
     return
 }
 
@@ -262,6 +311,8 @@ if ($PSCmdlet.ShouldProcess($InstallDir, "Programmdateien kopieren (aus $source)
 
 if (-not $NoStartMenu)  { New-Shortcut $StartMenuLnk }
 if ($DesktopShortcut)   { New-Shortcut $DesktopLnk }
+if ($Autostart) { Register-AutostartTask }
+
 Write-Host "$App installiert nach $InstallDir"
 Write-Host "Daten: $(Get-DataDir)"
 if ($Start) {
