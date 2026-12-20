@@ -1,0 +1,78 @@
+<Window x:Class="FanMonitor.Presentation.MainWindow"
+        Icon="/FanMonitor;component/app.ico"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="FanMonitor" SizeToContent="WidthAndHeight" WindowStyle="None" AllowsTransparency="True"
+        Background="Transparent" ShowInTaskbar="True" ResizeMode="NoResize" Topmost="True"
+        Loaded="Window_Loaded" Closing="Window_Closing">
+    <!-- Rahmenloses, durchsichtiges Fenster in der Größe von ClockNotes: Die abgerundete Fläche (Root) ist der sichtbare
+         Hintergrund und zugleich die Griffstelle zum Verschieben. -->
+    <Border x:Name="Root" CornerRadius="12" Background="#B0141C26" Padding="12" MinWidth="240" MaxWidth="340"
+            MouseLeftButtonDown="Root_MouseLeftButtonDown">
+        <Border.ContextMenu>
+            <!-- Menü (rechte Maustaste auf das Fenster). -->
+            <ContextMenu x:Name="MainMenu" Opened="MainMenu_Opened">
+                <MenuItem x:Name="TopmostItem" Header="Immer sichtbar" IsCheckable="True" Click="Topmost_Click"/>
+                <MenuItem Header="Position rechts oben" Click="ResetPosition_Click"/>
+                <MenuItem x:Name="ElevateItem" Header="Als Administrator neu starten" Click="Elevate_Click"/>
+                <Separator/>
+                <MenuItem Header="Beenden (Lüfter zurück auf Automatik)" Click="Exit_Click"/>
+            </ContextMenu>
+        </Border.ContextMenu>
+        <StackPanel>
+            <!-- Titelzeile mit dem Betriebszustand. -->
+            <TextBlock Text="Lüfter" Foreground="{StaticResource Muted}" FontSize="12" Effect="{StaticResource TextShadow}"/>
+            <TextBlock x:Name="ModeText" Text="Lese …" Foreground="{StaticResource Fg}" FontSize="16" FontWeight="SemiBold"
+                       TextWrapping="Wrap" Effect="{StaticResource TextShadow}"/>
+
+            <!-- Drehzahlen und Temperaturen. -->
+            <Grid Margin="0,8,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition/>
+                    <RowDefinition/>
+                </Grid.RowDefinitions>
+                <TextBlock Grid.Row="0" Text="Prozessor" Foreground="{StaticResource Muted}" Margin="0,0,10,2" Effect="{StaticResource TextShadow}"/>
+                <TextBlock Grid.Row="0" Grid.Column="1" x:Name="CpuText" Text="–" Foreground="{StaticResource Fg}" Effect="{StaticResource TextShadow}"/>
+                <TextBlock Grid.Row="1" Text="Grafik" Foreground="{StaticResource Muted}" Margin="0,0,10,0" Effect="{StaticResource TextShadow}"/>
+                <TextBlock Grid.Row="1" Grid.Column="1" x:Name="GpuText" Text="–" Foreground="{StaticResource Fg}" Effect="{StaticResource TextShadow}"/>
+            </Grid>
+            <TextBlock x:Name="TempText" Foreground="{StaticResource Muted}" FontSize="12" Margin="0,2,0,0" Effect="{StaticResource TextShadow}"/>
+
+            <!-- Auswahl: Drehzahl und Zeitlimit. -->
+            <Grid Margin="0,10,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="8"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Text="Drehzahl" Foreground="{StaticResource Muted}" FontSize="11" Effect="{StaticResource TextShadow}"/>
+                    <ComboBox x:Name="PercentBox" SelectionChanged="PercentBox_SelectionChanged"
+                              ToolTip="Feste Lüfterdrehzahl. Unter 60 % wird aus Sicherheitsgründen nicht angeboten."/>
+                </StackPanel>
+                <StackPanel Grid.Column="2">
+                    <TextBlock Text="Zeitlimit" Foreground="{StaticResource Muted}" FontSize="11" Effect="{StaticResource TextShadow}"/>
+                    <ComboBox x:Name="MinutesBox" SelectionChanged="MinutesBox_SelectionChanged"
+                              ToolTip="Nach Ablauf schaltet das Programm von selbst zurück auf die automatische Regelung."/>
+                </StackPanel>
+            </Grid>
+
+            <Button x:Name="MainButton" Style="{StaticResource FlatButton}" Margin="0,10,0,0" IsEnabled="False"
+                    Content="Lese …" Click="MainButton_Click"/>
+
+            <!-- Hinweise: Meldung (Fehler, Administratorrechte), Firmware-Schutz, letztes Ereignis. -->
+            <TextBlock x:Name="MessageText" Foreground="{StaticResource Bad}" FontSize="12" TextWrapping="Wrap"
+                       Margin="0,8,0,0" Visibility="Collapsed" Effect="{StaticResource TextShadow}"/>
+            <Button x:Name="ElevateButton" Style="{StaticResource FlatButton}" Margin="0,6,0,0" Visibility="Collapsed"
+                    Content="Als Administrator neu starten" Click="Elevate_Click"/>
+            <TextBlock x:Name="FirmwareText" FontSize="11" TextWrapping="Wrap" Margin="0,6,0,0" Visibility="Collapsed"
+                       Effect="{StaticResource TextShadow}"/>
+            <TextBlock x:Name="EventText" Foreground="{StaticResource Muted}" FontSize="11" TextWrapping="Wrap"
+                       Margin="0,6,0,0" Visibility="Collapsed" Effect="{StaticResource TextShadow}"/>
+        </StackPanel>
+    </Border>
+</Window>
