@@ -30,8 +30,8 @@
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                     <TextBlock x:Name="LimitText" Foreground="{StaticResource Muted}" FontSize="10" VerticalAlignment="Center"
                                Margin="0,0,6,0" Visibility="Collapsed" Effect="{StaticResource TextShadow}"/>
-                    <Border x:Name="ModePill" CornerRadius="8" Padding="8,1" Background="#FF2E3A4B">
-                        <TextBlock x:Name="ModeText" Text="…" FontSize="10" FontWeight="Bold" Foreground="{StaticResource Muted}"/>
+                    <Border x:Name="ModePill" CornerRadius="8" Padding="8,1" Background="#FF2E3A4B" Visibility="Collapsed">
+                        <TextBlock x:Name="ModeText" FontSize="10" FontWeight="Bold" Foreground="{StaticResource Muted}"/>
                     </Border>
                 </StackPanel>
             </Grid>
@@ -95,7 +95,7 @@
             </Grid>
 
             <Button x:Name="MainButton" Style="{StaticResource FlatButton}" Margin="0,6,0,0" IsEnabled="False"
-                    Background="{StaticResource AccentButton}" Content="Lese …" Click="MainButton_Click"/>
+                    Background="{StaticResource AccentButton}" Click="MainButton_Click"/>
 
             <!-- Hinweise: Meldung (Fehler, Administratorrechte) und Warnung zur Firmware-Version. -->
             <TextBlock x:Name="MessageText" Foreground="{StaticResource Bad}" FontSize="11" TextWrapping="Wrap"

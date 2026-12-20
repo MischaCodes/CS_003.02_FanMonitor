@@ -50,6 +50,7 @@ public partial class MainWindow : Window
         InitializeComponent();
         FillPercent();
         FillMinutes();
+        MainButton.Content = FanDisplay.ButtonText(null, SelectedPercent);   // bis die ersten Werte da sind (Knopf ist dann noch grau)
         _service.FansUpdated += state => Dispatcher.BeginInvoke(() => { if (!_demo) { Apply(state); } });
     }
 
@@ -224,6 +225,7 @@ public partial class MainWindow : Window
         // Zustandsmarke oben rechts und die Zeile zum Zeitlimit.
         var active = FanDisplay.IsOverrideActive(state);
         ModeText.Text = FanDisplay.ModeShort(state);
+        ModePill.Visibility = Visibility.Visible;
         var (pillBack, pillText) = !state.Available || state.CoolerBoost is null ? ("#FF2E3A4B", "Muted")
             : state.CoolerBoost == true ? ("#FF5A2A2A", "Bad")
             : state.FixedPercent is not null ? ("#FF5A4020", "Warn")
