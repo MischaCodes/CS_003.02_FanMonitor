@@ -264,6 +264,10 @@ public partial class MainWindow : Window
         }
         ElevateButton.Visibility = !state.Available && !IsAdministrator ? Visibility.Visible : Visibility.Collapsed;
         ShowFirmwareNote(state, support);
+
+        // Das letzte Ereignis steht nur, solange die Lüfter festgesetzt sind; im Automatikbetrieb bleibt die Zeile weg
+        // (alles Wichtige steht weiter im Ereignisprotokoll).
+        EventText.Visibility = active && EventText.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
     /// <summary>Zeigt eine Temperatur und färbt sie nach Stufe: grün (unauffällig), orange (warm), rot (heiß).</summary>
@@ -292,15 +296,14 @@ public partial class MainWindow : Window
     /// <summary>Zeigt unten, ob die Controller-Firmware getestet ist (grün), eingeschränkt (orange) oder gesperrt (rot).</summary>
     private void ShowFirmwareNote(FanState state, FanSupportResult support)
     {
-        if (!state.Available || state.Firmware.Length == 0)
+        // Im Normalfall (getestete Firmware) bleibt die Zeile weg; nur Einschränkungen und Sperren werden gemeldet.
+        if (!state.Available || state.Firmware.Length == 0 || support.Level == FanSupportLevel.Verified)
         {
             FirmwareText.Visibility = Visibility.Collapsed;
             return;
         }
-        var version = FanSupport.Parse(state.Firmware).Version;
         (FirmwareText.Text, FirmwareText.Foreground) = support.Level switch
         {
-            FanSupportLevel.Verified => ($"Firmware {version}: getestet, feste Drehzahl freigegeben", (Brush)FindResource("Good")),
             FanSupportLevel.SameFamily => (support.Message, (Brush)FindResource("Warn")),
             _ => (support.Message, (Brush)FindResource("Bad"))
         };
@@ -311,7 +314,7 @@ public partial class MainWindow : Window
     private void ShowEvent(string text)
     {
         EventText.Text = $"{DateTime.Now:HH:mm:ss}  {text}";
-        EventText.Visibility = Visibility.Visible;
+        EventText.Visibility = FanDisplay.IsOverrideActive(_state) ? Visibility.Visible : Visibility.Collapsed;
     }
 
     // ---- Menü -------------------------------------------------------------------------------------
