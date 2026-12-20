@@ -197,7 +197,6 @@ public partial class MainWindow : Window
         _busy = true;
         MainButton.IsEnabled = false;
         PercentBox.IsEnabled = false;
-        ShowMessage("Schalte …", "Muted");
         _actionError = await Task.Run(action);
         _busy = false;
         ShowMessage(_actionError, "Bad");
