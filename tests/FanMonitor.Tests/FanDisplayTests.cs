@@ -106,4 +106,16 @@ public class FanDisplayTests
         Assert.Equal("27 %", FanDisplay.Percent(27));
         Assert.Equal("", FanDisplay.Percent(null));
     }
+
+    [Fact]
+    public void FirmwareInfoForMenu()
+    {
+        FanState WithFirmware(string firmware) => new(true, 1500, 1400, false, "", Firmware: firmware);
+        Assert.Equal("Firmware: unbekannt", FanDisplay.FirmwareInfo(null));
+        Assert.Equal("Firmware: unbekannt", FanDisplay.FirmwareInfo(State(available: false)));
+        Assert.Equal("Firmware 1824EMS1.108: getestet, feste Drehzahl freigegeben", FanDisplay.FirmwareInfo(WithFirmware("1824EMS1.108 / 20240101")));
+        Assert.Contains("nicht getestet", FanDisplay.FirmwareInfo(WithFirmware("1824EMS1.109 / 20250101")));
+        Assert.Equal("Firmware 1824EMS1.109: getestet, feste Drehzahl freigegeben",
+            FanDisplay.FirmwareInfo(WithFirmware("1824EMS1.109 / 20250101"), new[] { "1824EMS1.109" }));
+    }
 }

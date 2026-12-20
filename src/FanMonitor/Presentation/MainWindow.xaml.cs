@@ -322,6 +322,7 @@ public partial class MainWindow : Window
     /// <summary>Setzt die Menüeinträge passend zum Zustand.</summary>
     private void MainMenu_Opened(object sender, RoutedEventArgs e)
     {
+        FirmwareItem.Header = FanDisplay.FirmwareInfo(_state, Storage.LoadApprovedFirmware());
         TopmostItem.IsChecked = Topmost;
         ElevateItem.IsEnabled = !IsAdministrator;
     }

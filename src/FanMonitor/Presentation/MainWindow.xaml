@@ -12,6 +12,9 @@
         <Border.ContextMenu>
             <!-- Menü (rechte Maustaste auf das Fenster). -->
             <ContextMenu x:Name="MainMenu" Opened="MainMenu_Opened">
+                <!-- Information zur Controller-Firmware (nur zum Lesen). -->
+                <MenuItem x:Name="FirmwareItem" IsEnabled="False"/>
+                <Separator/>
                 <MenuItem x:Name="TopmostItem" Header="Immer sichtbar" IsCheckable="True" Click="Topmost_Click"/>
                 <MenuItem Header="Position rechts oben" Click="ResetPosition_Click"/>
                 <MenuItem x:Name="ElevateItem" Header="Als Administrator neu starten" Click="Elevate_Click"/>

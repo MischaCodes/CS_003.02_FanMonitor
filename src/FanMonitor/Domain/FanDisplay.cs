@@ -109,4 +109,26 @@ public static class FanDisplay
         }
         return remaining is { } r ? $"Zurück auf Automatik in {BoostTimer.Format(r)}" : "ohne Zeitlimit";
     }
+
+    /// <summary>
+    /// Kurze Angabe zur Controller-Firmware für das Kontextmenü: „Firmware 1824EMS1.108: getestet, feste Drehzahl freigegeben“,
+    /// bei nicht getesteter oder gesperrter Firmware die entsprechende Einschränkung, ohne Lesezugriff „Firmware: unbekannt“.
+    /// </summary>
+    /// <param name="state">Der aktuelle Lüfterzustand (enthält die Firmware); null, solange noch nichts gelesen ist.</param>
+    /// <param name="approvedByUser">Vom Benutzer freigegebene Firmware-Versionen (aus <c>luefter-freigabe.txt</c>).</param>
+    public static string FirmwareInfo(FanState? state, IEnumerable<string>? approvedByUser = null)
+    {
+        if (state is not { Available: true } || state.Firmware.Length == 0)
+        {
+            return "Firmware: unbekannt";
+        }
+        var version = FanSupport.Parse(state.Firmware).Version;
+        var level = FanSupport.Evaluate(state.Firmware, approvedByUser).Level;
+        return level switch
+        {
+            FanSupportLevel.Verified => $"Firmware {version}: getestet, feste Drehzahl freigegeben",
+            FanSupportLevel.SameFamily => $"Firmware {version}: nicht getestet, eingeschränkt freigegeben",
+            _ => $"Firmware {version}: nicht getestet, nur 100 % möglich"
+        };
+    }
 }
