@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 using System.Windows;
 using FanMonitor.Infrastructure;
 using FanMonitor.Services;
@@ -13,8 +13,9 @@ namespace FanMonitor.Presentation;
 /// mit dem Zustand vorher. Ergebnis in <c>fan-test.txt</c> im Datenordner.</item>
 /// <item><c>--restart</c> (intern): Start durch das Programm selbst, z. B. mit Administratorrechten; wartet kurz auf das Ende
 /// der alten Instanz. Das Programm läuft sonst nur einmal (Singleton).</item>
-/// <item><c>--snapshot &lt;Datei.png&gt;</c>: öffnet das Fenster, speichert es nach wenigen Sekunden als Bild und beendet das
-/// Programm (ohne Einzelinstanz-Prüfung und ohne Lüftereingriff). So lässt sich das Aussehen prüfen.</item>
+/// <item><c>--snapshot &lt;Datei.png&gt; [--demo [Prozent]]</c>: öffnet das Fenster, speichert es nach wenigen Sekunden als Bild und
+/// beendet das Programm (ohne Einzelinstanz-Prüfung und ohne Lüftereingriff). Mit <c>--demo</c> zeigt es feste Beispielwerte
+/// (optional mit fester Drehzahl), so lässt sich das Aussehen auch ohne Administratorrechte prüfen.</item>
 /// </list>
 /// </summary>
 public partial class App : System.Windows.Application
@@ -40,6 +41,7 @@ public partial class App : System.Windows.Application
         // Einzelinstanz: Läuft schon eine, holt ein zweiter Start deren Fenster nach vorn und beendet sich. Der Bildmodus
         // ist ausgenommen, damit er neben dem laufenden Programm funktioniert.
         var snapshot = ArgumentAfter(e.Args, "--snapshot");
+        var demo = e.Args.Contains("--demo");
         if (snapshot is null)
         {
             _single = SingleInstance.TryAcquire(InstanceName, e.Args.Contains("--restart") ? TimeSpan.FromSeconds(10) : null);
@@ -65,6 +67,10 @@ public partial class App : System.Windows.Application
 
         if (snapshot is not null)
         {
+            if (demo)
+            {
+                window.ShowDemo(int.TryParse(ArgumentAfter(e.Args, "--demo"), out var demoPercent) ? demoPercent : null);
+            }
             _ = window.SaveSnapshotAsync(snapshot);
         }
     }

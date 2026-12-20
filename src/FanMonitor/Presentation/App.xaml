@@ -1,39 +1,134 @@
 <Application x:Class="FanMonitor.Presentation.App"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <!-- Gemeinsame Farben, Schatten und der Knopfstil (wie bei ClockNotes und SystemMonitor). Das Hauptfenster öffnet App.xaml.cs (OnStartup), nachdem die Einzelinstanz-Prüfung bestanden ist. -->
+    <!-- Gemeinsame Farben, Schatten und Stile (Knopf, Auswahlfeld, schmaler Balken). Das Hauptfenster öffnet App.xaml.cs (OnStartup), nachdem die Einzelinstanz-Prüfung bestanden ist. -->
     <Application.Resources>
         <SolidColorBrush x:Key="Bg" Color="#FF1B222C"/>
+        <SolidColorBrush x:Key="Card" Color="#FF232C38"/>
+        <SolidColorBrush x:Key="Line" Color="#FF3D4D63"/>
         <SolidColorBrush x:Key="Fg" Color="#FFF2F5F9"/>
         <SolidColorBrush x:Key="Muted" Color="#FFA6B0BF"/>
+        <SolidColorBrush x:Key="Accent" Color="#FF58A6FF"/>
+        <SolidColorBrush x:Key="AccentButton" Color="#FF2F6FDB"/>
+        <SolidColorBrush x:Key="StopButton" Color="#FF9B3B3B"/>
         <SolidColorBrush x:Key="Good" Color="#FF5FD38D"/>
         <SolidColorBrush x:Key="Bad" Color="#FFFF6B6B"/>
         <SolidColorBrush x:Key="Warn" Color="#FFFF9F43"/>
         <!-- Schlagschatten für Text, damit er auch auf hellem, durchscheinendem Hintergrund lesbar bleibt. -->
         <DropShadowEffect x:Key="TextShadow" ShadowDepth="1" BlurRadius="4" Opacity="0.9" Color="Black"/>
 
-        <!-- Flacher, abgerundeter Knopf; beim Überfahren mit der Maus heller; ausgegraut, wenn nicht bedienbar. -->
+        <!-- Flacher, abgerundeter Knopf; beim Überfahren mit der Maus etwas durchscheinender; ausgegraut, wenn nicht bedienbar. -->
         <Style x:Key="FlatButton" TargetType="Button">
             <Setter Property="Margin" Value="0"/>
-            <Setter Property="Padding" Value="10,5"/>
+            <Setter Property="Padding" Value="10,7"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Foreground" Value="{StaticResource Fg}"/>
             <Setter Property="Background" Value="#FF2E3A4B"/>
             <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="Box" Background="{TemplateBinding Background}" CornerRadius="4"
+                        <Border x:Name="Box" Background="{TemplateBinding Background}" CornerRadius="6"
                                 Padding="{TemplateBinding Padding}">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Box" Property="Background" Value="#FF3D4D63"/>
+                                <Setter TargetName="Box" Property="Opacity" Value="0.85"/>
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
-                                <Setter TargetName="Box" Property="Opacity" Value="0.45"/>
+                                <Setter TargetName="Box" Property="Opacity" Value="0.4"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Dunkles Auswahlfeld: Knopf mit Pfeil, Auswahlfläche und aufklappende Liste im Farbschema des Fensters. -->
+        <ControlTemplate x:Key="ComboToggle" TargetType="ToggleButton">
+            <Border x:Name="Box" Background="{TemplateBinding Background}" CornerRadius="6">
+                <Path HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,9,0" Data="M0,0 L4,4 L8,0"
+                      Stroke="{StaticResource Muted}" StrokeThickness="1.6"/>
+            </Border>
+            <ControlTemplate.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter TargetName="Box" Property="Background" Value="#FF3D4D63"/>
+                </Trigger>
+            </ControlTemplate.Triggers>
+        </ControlTemplate>
+        <Style TargetType="ComboBoxItem">
+            <Setter Property="Foreground" Value="{StaticResource Fg}"/>
+            <Setter Property="Padding" Value="8,4"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBoxItem">
+                        <Border x:Name="Row" Background="Transparent" Padding="{TemplateBinding Padding}" CornerRadius="4" Margin="2,1">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsHighlighted" Value="True">
+                                <Setter TargetName="Row" Property="Background" Value="#FF3D4D63"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Row" Property="Background" Value="#FF2F6FDB"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style TargetType="ComboBox">
+            <Setter Property="Foreground" Value="{StaticResource Fg}"/>
+            <Setter Property="Background" Value="#FF2E3A4B"/>
+            <Setter Property="Height" Value="30"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBox">
+                        <Grid>
+                            <ToggleButton Template="{StaticResource ComboToggle}" Background="{TemplateBinding Background}" Focusable="False"
+                                          IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
+                                          ClickMode="Press"/>
+                            <ContentPresenter IsHitTestVisible="False" Margin="10,0,26,0" VerticalAlignment="Center" HorizontalAlignment="Left"
+                                              Content="{TemplateBinding SelectionBoxItem}"
+                                              ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                              TextElement.Foreground="{TemplateBinding Foreground}"/>
+                            <Popup IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom" AllowsTransparency="True" Focusable="False"
+                                   PopupAnimation="Fade">
+                                <Border MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}"
+                                        MaxHeight="{TemplateBinding MaxDropDownHeight}" Background="#FF232C38" CornerRadius="6"
+                                        BorderBrush="#FF3D4D63" BorderThickness="1" Margin="0,3,0,0" Padding="0,3">
+                                    <ScrollViewer>
+                                        <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Contained"/>
+                                    </ScrollViewer>
+                                </Border>
+                            </Popup>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.45"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Schmaler, abgerundeter Fortschrittsbalken für die Lüfterdrehzahl in Prozent. -->
+        <Style x:Key="ThinBar" TargetType="ProgressBar">
+            <Setter Property="Height" Value="5"/>
+            <Setter Property="Minimum" Value="0"/>
+            <Setter Property="Maximum" Value="100"/>
+            <Setter Property="Foreground" Value="{StaticResource Accent}"/>
+            <Setter Property="Background" Value="#FF2E3A4B"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ProgressBar">
+                        <Grid>
+                            <Border x:Name="PART_Track" Background="{TemplateBinding Background}" CornerRadius="2.5"/>
+                            <Border x:Name="PART_Indicator" Background="{TemplateBinding Foreground}" CornerRadius="2.5" HorizontalAlignment="Left"/>
+                        </Grid>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>

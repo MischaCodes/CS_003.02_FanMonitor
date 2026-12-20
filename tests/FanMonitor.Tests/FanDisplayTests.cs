@@ -1,4 +1,4 @@
-using FanMonitor.Domain;
+﻿using FanMonitor.Domain;
 using Xunit;
 
 namespace FanMonitor.Tests;
@@ -69,5 +69,41 @@ public class FanDisplayTests
         Assert.Equal("65 %", FanDisplay.PercentItem(65));
         Assert.Equal("unbegrenzt", FanDisplay.MinutesItem(0));
         Assert.Equal("10 Min.", FanDisplay.MinutesItem(10));
+    }
+
+    [Theory]
+    [InlineData(null, FanDisplay.TemperatureLevel.Unknown)]
+    [InlineData(40, FanDisplay.TemperatureLevel.Normal)]
+    [InlineData(69, FanDisplay.TemperatureLevel.Normal)]
+    [InlineData(70, FanDisplay.TemperatureLevel.Warm)]
+    [InlineData(84, FanDisplay.TemperatureLevel.Warm)]
+    [InlineData(85, FanDisplay.TemperatureLevel.Hot)]
+    public void TemperatureLevels(int? celsius, FanDisplay.TemperatureLevel expected) =>
+        Assert.Equal(expected, FanDisplay.LevelOf(celsius));
+
+    [Fact]
+    public void ShortModeTexts()
+    {
+        Assert.Equal("AUTO", FanDisplay.ModeShort(State(boost: false)));
+        Assert.Equal("BOOST", FanDisplay.ModeShort(State(boost: true)));
+        Assert.Equal("FEST 70 %", FanDisplay.ModeShort(State(boost: false, fixedPercent: 70)));
+        Assert.Equal("–", FanDisplay.ModeShort(State(available: false)));
+    }
+
+    [Fact]
+    public void LimitLineOnlyWhileOverrideIsActive()
+    {
+        Assert.Equal("", FanDisplay.Limit(State(boost: false), TimeSpan.FromMinutes(3)));
+        Assert.Equal("Zurück auf Automatik in 09:41", FanDisplay.Limit(State(boost: true), TimeSpan.FromSeconds(581)));
+        Assert.Equal("ohne Zeitlimit", FanDisplay.Limit(State(boost: true), null));
+    }
+
+    [Fact]
+    public void BigNumberTexts()
+    {
+        Assert.Equal("1533", FanDisplay.Rpm(1533));
+        Assert.Equal("–", FanDisplay.Rpm(null));
+        Assert.Equal("27 %", FanDisplay.Percent(27));
+        Assert.Equal("", FanDisplay.Percent(null));
     }
 }

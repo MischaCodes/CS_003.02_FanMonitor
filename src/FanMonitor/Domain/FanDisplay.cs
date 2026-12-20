@@ -1,4 +1,4 @@
-namespace FanMonitor.Domain;
+﻿namespace FanMonitor.Domain;
 
 /// <summary>
 /// Texte für die Anzeige der Lüfter. Reine Logik ohne Oberfläche, damit sie einzeln getestet werden kann.
@@ -54,4 +54,59 @@ public static class FanDisplay
 
     /// <summary>Text für die Auswahl des Zeitlimits: „10 Min.“ oder „unbegrenzt“.</summary>
     public static string MinutesItem(int minutes) => minutes <= 0 ? "unbegrenzt" : $"{minutes} Min.";
+
+    /// <summary>Nur die Drehzahl als Zahl für die große Anzeige: „1533“ oder „–“, wenn nicht lesbar.</summary>
+    public static string Rpm(int? rpm) => rpm is { } r ? r.ToString(System.Globalization.CultureInfo.InvariantCulture) : "–";
+
+    /// <summary>Prozentwert für die Anzeige unter der Drehzahl: „27 %“ oder leer, wenn unbekannt.</summary>
+    public static string Percent(int? percent) => percent is { } p ? $"{p} %" : "";
+
+    /// <summary>Stufen für die Farbe der Temperatur.</summary>
+    public enum TemperatureLevel
+    {
+        /// <summary>Nicht lesbar.</summary>
+        Unknown,
+
+        /// <summary>Unauffällig (unter 70 °C).</summary>
+        Normal,
+
+        /// <summary>Warm (70 bis 84 °C).</summary>
+        Warm,
+
+        /// <summary>Heiß (ab 85 °C).</summary>
+        Hot
+    }
+
+    /// <summary>Ordnet eine Temperatur einer Farbstufe zu.</summary>
+    public static TemperatureLevel LevelOf(int? celsius) => celsius switch
+    {
+        null => TemperatureLevel.Unknown,
+        < 70 => TemperatureLevel.Normal,
+        < 85 => TemperatureLevel.Warm,
+        _ => TemperatureLevel.Hot
+    };
+
+    /// <summary>Kurzer Betriebszustand für die Marke oben rechts: „AUTO“, „BOOST“, „FEST 70 %“ oder „–“.</summary>
+    public static string ModeShort(FanState state)
+    {
+        if (!state.Available)
+        {
+            return "–";
+        }
+        if (state.FixedPercent is { } fixedPercent)
+        {
+            return $"FEST {fixedPercent} %";
+        }
+        return state.CoolerBoost switch { true => "BOOST", false => "AUTO", _ => "–" };
+    }
+
+    /// <summary>Zeile zum Zeitlimit: „noch 09:41“ bei laufendem Countdown, „ohne Zeitlimit“ bei aktivem Eingriff, sonst leer.</summary>
+    public static string Limit(FanState state, TimeSpan? remaining)
+    {
+        if (!IsOverrideActive(state))
+        {
+            return "";
+        }
+        return remaining is { } r ? $"Zurück auf Automatik in {BoostTimer.Format(r)}" : "ohne Zeitlimit";
+    }
 }

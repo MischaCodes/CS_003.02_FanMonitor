@@ -90,6 +90,11 @@ function New-Shortcut([string]$Path) {
         # Das Symbol ausdruecklich angeben, damit Startmenue, Desktop und Taskleiste nicht ein altes aus dem Symbolcache zeigen.
         $lnk.IconLocation = "$(Join-Path $InstallDir $Exe),0"
         $lnk.Save()
+        # "Als Administrator ausfuehren" setzen (Bit 0x20 im Flag-Byte 0x15 der .lnk-Datei): Die Lueftersteuerung braucht
+        # Administratorrechte, Windows fragt dann bei jedem Start per UAC nach.
+        $bytes = [IO.File]::ReadAllBytes($Path)
+        $bytes[0x15] = $bytes[0x15] -bor 0x20
+        [IO.File]::WriteAllBytes($Path, $bytes)
     }
 }
 

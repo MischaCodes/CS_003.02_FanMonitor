@@ -1,4 +1,4 @@
-# FanMonitor
+﻿# FanMonitor
 
 Kleines Fenster (in der Größe von ClockNotes) nur für die **Lüfter** eines MSI-Laptops: Es zeigt Drehzahlen und
 Temperaturen und stellt auf Wunsch eine feste Lüfterdrehzahl oder Cooler Boost ein. Es ist die schlanke Variante des
@@ -8,7 +8,7 @@ Lüfter-Reiters aus dem SystemMonitor (`CS_003.01_SystemMonitor`), ohne Diagramm
 
 | Bereich | Inhalt |
 |---|---|
-| Anzeige | Drehzahl in U/min und in Prozent der Höchstdrehzahl für Prozessor- und Grafiklüfter, Temperaturen von Prozessor und Grafikchip (aus dem Embedded Controller), Betriebszustand (Automatik, Cooler Boost, feste Drehzahl) |
+| Anzeige | Zwei Karten für Prozessor- und Grafiklüfter mit großer Drehzahl, schmalem Prozentbalken und Temperatur (grün unter 70 °C, orange ab 70 °C, rot ab 85 °C, aus dem Embedded Controller); oben rechts eine Marke mit dem Betriebszustand (AUTO, BOOST, FEST 70 %) und darunter der Countdown des Zeitlimits |
 | Feste Drehzahl | 60 bis 100 % in Fünferschritten; 100 % schaltet Cooler Boost ein (echte Höchstdrehzahl) |
 | Zeitlimit | 1 bis 59 Minuten oder unbegrenzt; danach schaltet das Programm von selbst zurück auf Automatik, mit Countdown |
 | Rückstellung | Beim Beenden, nach einem Absturz und beim nächsten Start wird die automatische Regelung wiederhergestellt |
@@ -40,6 +40,7 @@ Lüfter-Reiters aus dem SystemMonitor (`CS_003.01_SystemMonitor`), ohne Diagramm
 .\install.ps1 -Uninstall           # entfernt das Programm, die Daten bleiben (-RemoveData löscht sie auch)
 ```
 
+Die Verknüpfungen (Startmenü, Desktop) sind auf „Als Administrator ausführen“ gestellt; Windows fragt bei jedem Start per UAC nach.
 Einen Autostart gibt es bewusst nicht: Ein Eintrag im Benutzerprofil kann keine Administratorrechte anfordern.
 
 ## Daten
@@ -52,7 +53,7 @@ Alle Daten liegen getrennt vom Programm unter `%MWG_DATASPACE%\CS_003.02_FanMoni
 
 * `FanMonitor.exe --test [Prozent]` – Hardwaretest (als Administrator, rund 12 Sekunden, Standard 70 %): lehnt zu niedrige Werte ab,
   stellt die Drehzahl ein, schaltet zurück und prüft, dass die Lüfterkennlinie wieder identisch ist. Bericht: `fan-test.txt`.
-* `FanMonitor.exe --snapshot <Datei.png>` – speichert das Fenster als Bild und beendet sich (kein Eingriff in die Lüfter).
+* `FanMonitor.exe --snapshot <Datei.png> [--demo [Prozent]]` – speichert das Fenster als Bild und beendet sich (kein Eingriff in die Lüfter). Mit `--demo` zeigt es feste Beispielwerte, so lässt sich das Aussehen ohne Administratorrechte prüfen.
 
 ## Aufbau
 

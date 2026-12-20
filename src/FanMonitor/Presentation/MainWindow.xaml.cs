@@ -25,6 +25,9 @@ public partial class MainWindow : Window
     /// <summary>Wahr, solange ein Schaltvorgang läuft (dauert bis zu einer Sekunde); sperrt Knopf und Auswahl.</summary>
     private bool _busy;
 
+    /// <summary>Wahr im Prüfmodus <c>--snapshot-demo</c>: Das Fenster zeigt feste Beispielwerte statt der echten Lüfter.</summary>
+    private bool _demo;
+
     /// <summary>Fehlertext des letzten Schaltvorgangs; leer, wenn er gelang.</summary>
     private string _actionError = "";
 
@@ -47,7 +50,7 @@ public partial class MainWindow : Window
         InitializeComponent();
         FillPercent();
         FillMinutes();
-        _service.FansUpdated += state => Dispatcher.BeginInvoke(() => Apply(state));
+        _service.FansUpdated += state => Dispatcher.BeginInvoke(() => { if (!_demo) { Apply(state); } });
         _service.EventOccurred += text => Dispatcher.BeginInvoke(() => ShowEvent(text));
     }
 
@@ -211,12 +214,27 @@ public partial class MainWindow : Window
     private void Apply(FanState state)
     {
         _state = state;
-        CpuText.Text = FanDisplay.Fan(state.CpuRpm, state.CpuPercent);
-        GpuText.Text = FanDisplay.Fan(state.GpuRpm, state.GpuPercent);
-        TempText.Text = $"Temperatur  Prozessor {FanDisplay.Temperature(state.CpuTemperature)}  ·  Grafik {FanDisplay.Temperature(state.GpuTemperature)}";
-        ModeText.Text = FanDisplay.Mode(state, _service.Remaining);
+        CpuRpm.Text = FanDisplay.Rpm(state.CpuRpm);
+        GpuRpm.Text = FanDisplay.Rpm(state.GpuRpm);
+        CpuPercent.Text = FanDisplay.Percent(state.CpuPercent);
+        GpuPercent.Text = FanDisplay.Percent(state.GpuPercent);
+        CpuBar.Value = state.CpuPercent ?? 0;
+        GpuBar.Value = state.GpuPercent ?? 0;
+        ShowTemperature(CpuTemp, state.CpuTemperature);
+        ShowTemperature(GpuTemp, state.GpuTemperature);
+
+        // Zustandsmarke oben rechts und die Zeile zum Zeitlimit.
         var active = FanDisplay.IsOverrideActive(state);
-        ModeText.Foreground = (Brush)FindResource(active ? "Bad" : "Fg");
+        ModeText.Text = FanDisplay.ModeShort(state);
+        var (pillBack, pillText) = !state.Available || state.CoolerBoost is null ? ("#FF2E3A4B", "Muted")
+            : state.CoolerBoost == true ? ("#FF5A2A2A", "Bad")
+            : state.FixedPercent is not null ? ("#FF5A4020", "Warn")
+            : ("#FF1F4D36", "Good");
+        ModePill.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString(pillBack));
+        ModeText.Foreground = (Brush)FindResource(pillText);
+        var limit = FanDisplay.Limit(state, _service.Remaining);
+        LimitText.Text = limit;
+        LimitText.Visibility = limit.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
 
         // Schutzabfrage für die Firmware: Auf nicht getesteten Controllern bleibt nur 100 % (Cooler Boost) wählbar.
         var support = FanSupport.Evaluate(state.Firmware, Storage.LoadApprovedFirmware());
@@ -236,6 +254,7 @@ public partial class MainWindow : Window
             PercentBox.IsEnabled = state.Available && (percentAllowed || SelectedPercent == FanPlan.MaxPercent);
             MainButton.IsEnabled = state.Available && state.CoolerBoost is not null;
             MainButton.Content = FanDisplay.ButtonText(state, SelectedPercent);
+            MainButton.Background = (Brush)FindResource(active ? "StopButton" : "AccentButton");
         }
 
         // Meldung: Grund, wenn die Lüfter nicht erreichbar sind (meist fehlen Administratorrechte), sonst der Fehler des letzten Schaltens.
@@ -245,6 +264,19 @@ public partial class MainWindow : Window
         }
         ElevateButton.Visibility = !state.Available && !IsAdministrator ? Visibility.Visible : Visibility.Collapsed;
         ShowFirmwareNote(state, support);
+    }
+
+    /// <summary>Zeigt eine Temperatur und färbt sie nach Stufe: grün (unauffällig), orange (warm), rot (heiß).</summary>
+    private void ShowTemperature(TextBlock target, int? celsius)
+    {
+        target.Text = FanDisplay.Temperature(celsius);
+        target.Foreground = (Brush)FindResource(FanDisplay.LevelOf(celsius) switch
+        {
+            FanDisplay.TemperatureLevel.Normal => "Good",
+            FanDisplay.TemperatureLevel.Warm => "Warn",
+            FanDisplay.TemperatureLevel.Hot => "Bad",
+            _ => "Muted"
+        });
     }
 
     /// <summary>Zeigt die Meldungszeile; bei leerem Text wird sie ausgeblendet.</summary>
@@ -321,6 +353,16 @@ public partial class MainWindow : Window
         {
             // Der Benutzer hat die Rückfrage von Windows abgelehnt: einfach weiterlaufen.
         }
+    }
+
+    /// <summary>Zeigt feste Beispielwerte (nur für den Bildmodus, damit das Aussehen ohne Administratorrechte prüfbar ist).</summary>
+    /// <param name="fixedPercent">Beispiel für eine feste Drehzahl; null = Automatik.</param>
+    public void ShowDemo(int? fixedPercent)
+    {
+        _demo = true;
+        var state = new FanState(true, 2857, 2840, false, "", CpuTemperature: 72, GpuTemperature: 58, Firmware: "1824EMS1.108",
+            CpuPercent: 50, GpuPercent: 50, FixedPercent: fixedPercent);
+        Apply(state);
     }
 
     /// <summary>Speichert das Fenster als Bild (Prüfmodus <c>--snapshot</c>), nachdem die ersten Werte angekommen sind.</summary>
