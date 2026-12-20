@@ -51,7 +51,6 @@ public partial class MainWindow : Window
         FillPercent();
         FillMinutes();
         _service.FansUpdated += state => Dispatcher.BeginInvoke(() => { if (!_demo) { Apply(state); } });
-        _service.EventOccurred += text => Dispatcher.BeginInvoke(() => ShowEvent(text));
     }
 
     /// <summary>Stellt Position und „Immer sichtbar“ wieder her und startet die Überwachung.</summary>
@@ -264,10 +263,6 @@ public partial class MainWindow : Window
         }
         ElevateButton.Visibility = !state.Available && !IsAdministrator ? Visibility.Visible : Visibility.Collapsed;
         ShowFirmwareNote(state, support);
-
-        // Das letzte Ereignis steht nur, solange die Lüfter festgesetzt sind; im Automatikbetrieb bleibt die Zeile weg
-        // (alles Wichtige steht weiter im Ereignisprotokoll).
-        EventText.Visibility = active && EventText.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
     /// <summary>Zeigt eine Temperatur und färbt sie nach Stufe: grün (unauffällig), orange (warm), rot (heiß).</summary>
@@ -308,13 +303,6 @@ public partial class MainWindow : Window
             _ => (support.Message, (Brush)FindResource("Bad"))
         };
         FirmwareText.Visibility = Visibility.Visible;
-    }
-
-    /// <summary>Zeigt das letzte Ereignis (Einschalten, Zurückstellen, Fehler) in der untersten Zeile.</summary>
-    private void ShowEvent(string text)
-    {
-        EventText.Text = $"{DateTime.Now:HH:mm:ss}  {text}";
-        EventText.Visibility = FanDisplay.IsOverrideActive(_state) ? Visibility.Visible : Visibility.Collapsed;
     }
 
     // ---- Menü -------------------------------------------------------------------------------------

@@ -97,15 +97,13 @@
             <Button x:Name="MainButton" Style="{StaticResource FlatButton}" Margin="0,6,0,0" IsEnabled="False"
                     Background="{StaticResource AccentButton}" Content="Lese …" Click="MainButton_Click"/>
 
-            <!-- Hinweise: Meldung (Fehler, Administratorrechte), Firmware-Schutz, letztes Ereignis. -->
+            <!-- Hinweise: Meldung (Fehler, Administratorrechte) und Warnung zur Firmware-Version. -->
             <TextBlock x:Name="MessageText" Foreground="{StaticResource Bad}" FontSize="11" TextWrapping="Wrap"
                        Margin="0,5,0,0" Visibility="Collapsed" Effect="{StaticResource TextShadow}"/>
             <Button x:Name="ElevateButton" Style="{StaticResource FlatButton}" Margin="0,5,0,0" Visibility="Collapsed"
                     Content="Als Administrator neu starten" Click="Elevate_Click"/>
             <TextBlock x:Name="FirmwareText" FontSize="10" TextWrapping="Wrap" Margin="0,4,0,0" Visibility="Collapsed"
                        Effect="{StaticResource TextShadow}"/>
-            <TextBlock x:Name="EventText" Foreground="{StaticResource Muted}" FontSize="10" TextWrapping="Wrap"
-                       Margin="0,2,0,0" Visibility="Collapsed" Effect="{StaticResource TextShadow}"/>
         </StackPanel>
     </Border>
 </Window>
