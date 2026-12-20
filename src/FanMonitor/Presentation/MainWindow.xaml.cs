@@ -300,7 +300,7 @@ public partial class MainWindow : Window
         var version = FanSupport.Parse(state.Firmware).Version;
         (FirmwareText.Text, FirmwareText.Foreground) = support.Level switch
         {
-            FanSupportLevel.Verified => ($"Controller-Firmware {version}: getestet – feste Drehzahl freigegeben.", (Brush)FindResource("Good")),
+            FanSupportLevel.Verified => ($"Firmware {version}: getestet, feste Drehzahl freigegeben", (Brush)FindResource("Good")),
             FanSupportLevel.SameFamily => (support.Message, (Brush)FindResource("Warn")),
             _ => (support.Message, (Brush)FindResource("Bad"))
         };

@@ -7,7 +7,7 @@
         Loaded="Window_Loaded" Closing="Window_Closing">
     <!-- Rahmenloses, durchsichtiges Fenster in der Größe von ClockNotes: Die abgerundete Fläche (Root) ist der sichtbare
          Hintergrund und zugleich die Griffstelle zum Verschieben. -->
-    <Border x:Name="Root" CornerRadius="12" Background="#B0141C26" Padding="12" MinWidth="240" MaxWidth="340"
+    <Border x:Name="Root" CornerRadius="10" Background="#B0141C26" Padding="9" MinWidth="230" MaxWidth="300"
             MouseLeftButtonDown="Root_MouseLeftButtonDown">
         <Border.ContextMenu>
             <!-- Menü (rechte Maustaste auf das Fenster). -->
@@ -20,87 +20,89 @@
             </ContextMenu>
         </Border.ContextMenu>
         <StackPanel>
-            <!-- Titelzeile: Name links, Betriebszustand als farbige Marke rechts. -->
+            <!-- Titelzeile: Name links; rechts Zeitlimit-Countdown und Betriebszustand als farbige Marke. -->
             <Grid>
                 <TextBlock Text="LÜFTER" Foreground="{StaticResource Muted}" FontSize="11" FontWeight="SemiBold"
                            VerticalAlignment="Center" Effect="{StaticResource TextShadow}"/>
-                <Border x:Name="ModePill" HorizontalAlignment="Right" CornerRadius="9" Padding="10,2" Background="#FF2E3A4B">
-                    <TextBlock x:Name="ModeText" Text="…" FontSize="11" FontWeight="Bold" Foreground="{StaticResource Muted}"/>
-                </Border>
-            </Grid>
-            <TextBlock x:Name="LimitText" Foreground="{StaticResource Muted}" FontSize="11" HorizontalAlignment="Right"
-                       Margin="0,3,0,0" Visibility="Collapsed" Effect="{StaticResource TextShadow}"/>
-
-            <!-- Zwei Karten nebeneinander: Prozessor- und Grafiklüfter mit großer Drehzahl, Prozentbalken und Temperatur. -->
-            <Grid Margin="0,8,0,0">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="8"/>
-                    <ColumnDefinition Width="*"/>
-                </Grid.ColumnDefinitions>
-                <Border Background="{StaticResource Card}" CornerRadius="8" Padding="10,8">
-                    <StackPanel>
-                        <TextBlock Text="Prozessor" Foreground="{StaticResource Muted}" FontSize="11"/>
-                        <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
-                            <TextBlock x:Name="CpuRpm" Text="–" Foreground="{StaticResource Fg}" FontSize="26" FontWeight="SemiBold"/>
-                            <TextBlock Text="U/min" Foreground="{StaticResource Muted}" FontSize="11" VerticalAlignment="Bottom" Margin="4,0,0,5"/>
-                        </StackPanel>
-                        <ProgressBar x:Name="CpuBar" Style="{StaticResource ThinBar}" Margin="0,2,0,0"/>
-                        <Grid Margin="0,5,0,0">
-                            <TextBlock x:Name="CpuPercent" Foreground="{StaticResource Muted}" FontSize="12"/>
-                            <TextBlock x:Name="CpuTemp" Text="–" HorizontalAlignment="Right" FontSize="13" FontWeight="SemiBold"
-                                       Foreground="{StaticResource Muted}"/>
-                        </Grid>
-                    </StackPanel>
-                </Border>
-                <Border Grid.Column="2" Background="{StaticResource Card}" CornerRadius="8" Padding="10,8">
-                    <StackPanel>
-                        <TextBlock Text="Grafik" Foreground="{StaticResource Muted}" FontSize="11"/>
-                        <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
-                            <TextBlock x:Name="GpuRpm" Text="–" Foreground="{StaticResource Fg}" FontSize="26" FontWeight="SemiBold"/>
-                            <TextBlock Text="U/min" Foreground="{StaticResource Muted}" FontSize="11" VerticalAlignment="Bottom" Margin="4,0,0,5"/>
-                        </StackPanel>
-                        <ProgressBar x:Name="GpuBar" Style="{StaticResource ThinBar}" Margin="0,2,0,0"/>
-                        <Grid Margin="0,5,0,0">
-                            <TextBlock x:Name="GpuPercent" Foreground="{StaticResource Muted}" FontSize="12"/>
-                            <TextBlock x:Name="GpuTemp" Text="–" HorizontalAlignment="Right" FontSize="13" FontWeight="SemiBold"
-                                       Foreground="{StaticResource Muted}"/>
-                        </Grid>
-                    </StackPanel>
-                </Border>
-            </Grid>
-
-            <!-- Auswahl: Drehzahl und Zeitlimit. -->
-            <Grid Margin="0,10,0,0">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="8"/>
-                    <ColumnDefinition Width="*"/>
-                </Grid.ColumnDefinitions>
-                <StackPanel>
-                    <TextBlock Text="Drehzahl" Foreground="{StaticResource Muted}" FontSize="11" Margin="0,0,0,3"/>
-                    <ComboBox x:Name="PercentBox" SelectionChanged="PercentBox_SelectionChanged"
-                              ToolTip="Feste Lüfterdrehzahl. Unter 60 % wird aus Sicherheitsgründen nicht angeboten."/>
-                </StackPanel>
-                <StackPanel Grid.Column="2">
-                    <TextBlock Text="Zeitlimit" Foreground="{StaticResource Muted}" FontSize="11" Margin="0,0,0,3"/>
-                    <ComboBox x:Name="MinutesBox" SelectionChanged="MinutesBox_SelectionChanged"
-                              ToolTip="Nach Ablauf schaltet das Programm von selbst zurück auf die automatische Regelung."/>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <TextBlock x:Name="LimitText" Foreground="{StaticResource Muted}" FontSize="10" VerticalAlignment="Center"
+                               Margin="0,0,6,0" Visibility="Collapsed" Effect="{StaticResource TextShadow}"/>
+                    <Border x:Name="ModePill" CornerRadius="8" Padding="8,1" Background="#FF2E3A4B">
+                        <TextBlock x:Name="ModeText" Text="…" FontSize="10" FontWeight="Bold" Foreground="{StaticResource Muted}"/>
+                    </Border>
                 </StackPanel>
             </Grid>
 
-            <Button x:Name="MainButton" Style="{StaticResource FlatButton}" Margin="0,10,0,0" IsEnabled="False"
+            <!-- Zwei schmale Karten nebeneinander: Prozessor- und Grafiklüfter (Drehzahl, Prozent, Temperatur, Balken). -->
+            <Grid Margin="0,5,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="6"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Border Background="{StaticResource Card}" CornerRadius="7" Padding="8,5">
+                    <StackPanel>
+                        <Grid>
+                            <TextBlock Text="Prozessor" Foreground="{StaticResource Muted}" FontSize="11"/>
+                            <TextBlock x:Name="CpuTemp" Text="–" HorizontalAlignment="Right" FontSize="12" FontWeight="SemiBold"
+                                       Foreground="{StaticResource Muted}"/>
+                        </Grid>
+                        <Grid>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock x:Name="CpuRpm" Text="–" Foreground="{StaticResource Fg}" FontSize="22" FontWeight="SemiBold"/>
+                                <TextBlock Text="U/min" Foreground="{StaticResource Muted}" FontSize="10" VerticalAlignment="Bottom" Margin="3,0,0,4"/>
+                            </StackPanel>
+                            <TextBlock x:Name="CpuPercent" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,0,4"
+                                       Foreground="{StaticResource Muted}" FontSize="11"/>
+                        </Grid>
+                        <ProgressBar x:Name="CpuBar" Style="{StaticResource ThinBar}" Margin="0,1,0,0"/>
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="2" Background="{StaticResource Card}" CornerRadius="7" Padding="8,5">
+                    <StackPanel>
+                        <Grid>
+                            <TextBlock Text="Grafik" Foreground="{StaticResource Muted}" FontSize="11"/>
+                            <TextBlock x:Name="GpuTemp" Text="–" HorizontalAlignment="Right" FontSize="12" FontWeight="SemiBold"
+                                       Foreground="{StaticResource Muted}"/>
+                        </Grid>
+                        <Grid>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock x:Name="GpuRpm" Text="–" Foreground="{StaticResource Fg}" FontSize="22" FontWeight="SemiBold"/>
+                                <TextBlock Text="U/min" Foreground="{StaticResource Muted}" FontSize="10" VerticalAlignment="Bottom" Margin="3,0,0,4"/>
+                            </StackPanel>
+                            <TextBlock x:Name="GpuPercent" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,0,4"
+                                       Foreground="{StaticResource Muted}" FontSize="11"/>
+                        </Grid>
+                        <ProgressBar x:Name="GpuBar" Style="{StaticResource ThinBar}" Margin="0,1,0,0"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- Auswahl: Drehzahl und Zeitlimit (ohne Beschriftung; die Hinweise erscheinen beim Überfahren mit der Maus). -->
+            <Grid Margin="0,6,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="6"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <ComboBox x:Name="PercentBox" SelectionChanged="PercentBox_SelectionChanged"
+                          ToolTip="Feste Lüfterdrehzahl. Unter 60 % wird aus Sicherheitsgründen nicht angeboten."/>
+                <ComboBox Grid.Column="2" x:Name="MinutesBox" SelectionChanged="MinutesBox_SelectionChanged"
+                          ToolTip="Zeitlimit: Danach schaltet das Programm von selbst zurück auf die automatische Regelung."/>
+            </Grid>
+
+            <Button x:Name="MainButton" Style="{StaticResource FlatButton}" Margin="0,6,0,0" IsEnabled="False"
                     Background="{StaticResource AccentButton}" Content="Lese …" Click="MainButton_Click"/>
 
             <!-- Hinweise: Meldung (Fehler, Administratorrechte), Firmware-Schutz, letztes Ereignis. -->
-            <TextBlock x:Name="MessageText" Foreground="{StaticResource Bad}" FontSize="12" TextWrapping="Wrap"
-                       Margin="0,8,0,0" Visibility="Collapsed" Effect="{StaticResource TextShadow}"/>
-            <Button x:Name="ElevateButton" Style="{StaticResource FlatButton}" Margin="0,6,0,0" Visibility="Collapsed"
+            <TextBlock x:Name="MessageText" Foreground="{StaticResource Bad}" FontSize="11" TextWrapping="Wrap"
+                       Margin="0,5,0,0" Visibility="Collapsed" Effect="{StaticResource TextShadow}"/>
+            <Button x:Name="ElevateButton" Style="{StaticResource FlatButton}" Margin="0,5,0,0" Visibility="Collapsed"
                     Content="Als Administrator neu starten" Click="Elevate_Click"/>
-            <TextBlock x:Name="FirmwareText" FontSize="11" TextWrapping="Wrap" Margin="0,6,0,0" Visibility="Collapsed"
+            <TextBlock x:Name="FirmwareText" FontSize="10" TextWrapping="Wrap" Margin="0,4,0,0" Visibility="Collapsed"
                        Effect="{StaticResource TextShadow}"/>
-            <TextBlock x:Name="EventText" Foreground="{StaticResource Muted}" FontSize="11" TextWrapping="Wrap"
-                       Margin="0,6,0,0" Visibility="Collapsed" Effect="{StaticResource TextShadow}"/>
+            <TextBlock x:Name="EventText" Foreground="{StaticResource Muted}" FontSize="10" TextWrapping="Wrap"
+                       Margin="0,2,0,0" Visibility="Collapsed" Effect="{StaticResource TextShadow}"/>
         </StackPanel>
     </Border>
 </Window>
