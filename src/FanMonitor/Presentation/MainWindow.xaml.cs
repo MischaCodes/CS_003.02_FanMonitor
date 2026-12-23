@@ -88,6 +88,7 @@ public partial class MainWindow : Window
     /// <summary>Merkt die Position und stellt die Lüfter zurück, wenn das Fenster geschlossen wird.</summary>
     private void Window_Closing(object? sender, CancelEventArgs e)
     {
+        _info?.Close();
         Storage.SaveWindow(Left, Top, Topmost);
         _service.Dispose();
     }
@@ -328,6 +329,27 @@ public partial class MainWindow : Window
     {
         PlaceTopRight();
         Storage.SaveWindow(Left, Top, Topmost);
+    }
+
+    /// <summary>Das Infofenster, solange es offen ist.</summary>
+    private InfoWindow? _info;
+
+    /// <summary>Menü „Info …“: öffnet die Erklärungen unter dem Hauptfenster; ist das Fenster offen, wird es geschlossen.</summary>
+    private void Info_Click(object sender, RoutedEventArgs e)
+    {
+        if (_info is not null)
+        {
+            _info.Close();
+            return;
+        }
+        var window = new InfoWindow { Topmost = Topmost };
+        _info = window;
+        window.Closed += (_, _) => _info = null;
+        var area = SystemParameters.WorkArea;
+        window.WindowStartupLocation = WindowStartupLocation.Manual;
+        window.Left = Math.Max(area.Left, Math.Min(Left + ActualWidth - window.Width, area.Right - window.Width));
+        window.Top = Math.Min(Top + ActualHeight + 6, Math.Max(area.Top, area.Bottom - 520));
+        window.Show();
     }
 
     /// <summary>Beendet das Programm; die Lüfter gehen dabei zurück auf Automatik.</summary>
